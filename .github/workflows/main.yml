@@ -1,0 +1,35 @@
+name: Build KLAVAYOUT APK
+
+on:
+  push:
+    paths:
+      - 'KLAVAYOUT-source.zip'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -o KLAVAYOUT-source.zip -d .
+          rm -f .github/workflows/build.yml
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KLAVAYOUT-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
